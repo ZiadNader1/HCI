@@ -1,0 +1,12 @@
+{
+  "name": "hci-quiz-app",
+  "version": "1.0.0",
+  "description": "Interactive HCI Affective Computing MCQ Quiz Application",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx -y browser-sync start --server --files \"*.html, *.css, *.js\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

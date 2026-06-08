@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HCI Emotion Interaction Quiz | إختبار تفاعل العواطف في HCI</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Boxicons for Modern Vector Icons -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient background glow spots -->
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+  <div class="glow-orb orb-3"></div>
+
+  <!-- Root App Wrapper -->
+  <div class="app-container">
+    
+    <!-- Top Nav Deck -->
+    <header class="glass-header">
+      <div class="logo-area">
+        <i class="bx bxs-brain logo-icon"></i>
+        <div class="logo-text">
+          <h1 data-key="app-title">HCI Affective Quiz</h1>
+          <span data-key="app-subtitle">Emotion & Interaction Design</span>
+        </div>
+      </div>
+      
+      <div class="controls-area">
+        <!-- Practice / Exam Toggle -->
+        <div class="toggle-container">
+          <span class="toggle-label" data-key="mode-label">Mode:</span>
+          <div class="mode-selector">
+            <button id="practice-mode-btn" class="mode-btn active" onclick="setQuizMode('practice')">
+              <i class="bx bx-dumbbell"></i>
+              <span data-key="mode-practice">Practice</span>
+            </button>
+            <button id="exam-mode-btn" class="mode-btn" onclick="setQuizMode('exam')">
+              <i class="bx bx-timer"></i>
+              <span data-key="mode-exam">Exam</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Timer Area (Hidden in Practice Mode, shown in Exam) -->
+        <div id="quiz-timer" class="header-timer hidden">
+          <i class="bx bx-stopwatch timer-icon"></i>
+          <span id="timer-display">00:00</span>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+          <!-- Language Toggle -->
+          <button id="lang-toggle" class="icon-btn" title="Switch Language / تغيير اللغة" aria-label="Toggle Language">
+            <i class="bx bx-globe"></i>
+            <span class="btn-text">العربية</span>
+          </button>
+          
+          <!-- Sound Toggle -->
+          <button id="sound-toggle" class="icon-btn" title="Toggle sound effects" aria-label="Toggle Sound">
+            <i id="sound-icon" class="bx bx-volume-mute"></i>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button id="theme-toggle" class="icon-btn" title="Toggle theme" aria-label="Toggle Theme">
+            <i id="theme-icon" class="bx bx-sun"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace Grid -->
+    <main class="main-workspace">
+      
+      <!-- Side Navigation panel -->
+      <aside class="sidebar-panel glass-panel">
+        <div class="panel-header">
+          <h3 data-key="nav-title">Questions Map</h3>
+          <span class="badge" id="completion-badge">0 / 30</span>
+        </div>
+
+        <!-- Question Grid 1-30 -->
+        <div class="question-grid" id="question-nav-grid">
+          <!-- JS will populate buttons here -->
+        </div>
+
+        <!-- Navigation Map Legend -->
+        <div class="legend-box">
+          <h4 data-key="legend-title">Legend</h4>
+          <div class="legend-items">
+            <div class="legend-item"><span class="legend-dot current"></span> <span data-key="legend-current">Current</span></div>
+            <div class="legend-item"><span class="legend-dot unanswered"></span> <span data-key="legend-unanswered">Unanswered</span></div>
+            <div class="legend-item"><span class="legend-dot answered"></span> <span data-key="legend-answered">Answered</span></div>
+            <div class="legend-item"><span class="legend-dot flagged"></span> <span data-key="legend-flagged">Flagged</span></div>
+          </div>
+        </div>
+
+        <!-- Progress Metrics -->
+        <div class="progress-section">
+          <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="overall-progress-fill"></div>
+          </div>
+          <div class="progress-text-row">
+            <span data-key="progress-label">Progress</span>
+            <span id="progress-percent-val">0%</span>
+          </div>
+        </div>
+
+        <!-- Reset/Reset-Confirm Deck -->
+        <button id="reset-quiz-btn" class="secondary-btn btn-danger" onclick="confirmResetQuiz()">
+          <i class="bx bx-refresh"></i>
+          <span data-key="btn-reset">Reset Quiz</span>
+        </button>
+      </aside>
+
+      <!-- Central Question Workspace -->
+      <section class="question-workspace glass-panel">
+        
+        <!-- Active Question Header Info -->
+        <div class="question-card-header">
+          <div class="q-meta">
+            <span class="q-number-pill" id="question-number-badge">Question 01</span>
+            <span id="flag-indicator" class="flag-pill hidden">
+              <i class="bx bxs-flag-alt"></i> <span data-key="meta-flagged">Flagged</span>
+            </span>
+          </div>
+          <div class="q-actions">
+            <button id="flag-btn" class="text-btn" onclick="toggleFlagCurrentQuestion()">
+              <i class="bx bx-flag"></i>
+              <span data-key="btn-flag">Flag Question</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- The Question Text -->
+        <div class="question-body">
+          <h2 id="question-text">Loading question...</h2>
+        </div>
+
+        <!-- The MCQ Options (A, B, C, D) -->
+        <div class="options-container" id="options-container">
+          <!-- JS will inject options cards here -->
+        </div>
+
+        <!-- Explanation Drawer (Hidden initially, shown after submit/answer in Practice Mode) -->
+        <div id="explanation-drawer" class="explanation-box hidden">
+          <div class="explanation-header">
+            <i class="bx bx-info-circle explanation-icon"></i>
+            <span data-key="explanation-title">Explanation</span>
+          </div>
+          <p id="explanation-text">Explanation content goes here.</p>
+        </div>
+
+        <!-- Control Deck (Prev, Next, Submit) -->
+        <div class="control-deck">
+          <button id="prev-question-btn" class="nav-btn" onclick="prevQuestion()">
+            <i class="bx bx-chevron-left"></i>
+            <span data-key="btn-prev">Previous</span>
+          </button>
+          
+          <button id="next-question-btn" class="nav-btn" onclick="nextQuestion()">
+            <span data-key="btn-next">Next</span>
+            <i class="bx bx-chevron-right"></i>
+          </button>
+          
+          <button id="submit-exam-btn" class="submit-btn hidden" onclick="confirmSubmitExam()">
+            <i class="bx bx-check-double"></i>
+            <span data-key="btn-submit-exam">Submit Quiz</span>
+          </button>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Score & Analytics Dashboard Overlay -->
+    <div id="results-modal" class="modal-overlay hidden">
+      <div class="modal-card glass-panel">
+        <div class="modal-header">
+          <h2 data-key="modal-title">Quiz Results</h2>
+          <button class="close-modal-btn" onclick="closeResultsModal()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Score Stats Summary Grid -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-value" id="stat-score">0/30</div>
+              <div class="stat-label" data-key="stat-score-lbl">Score</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-accuracy">0%</div>
+              <div class="stat-label" data-key="stat-accuracy-lbl">Accuracy</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-time">0m 0s</div>
+              <div class="stat-label" data-key="stat-time-lbl">Time Spent</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-grade">A+</div>
+              <div class="stat-label" data-key="stat-performance-lbl">Performance</div>
+            </div>
+          </div>
+
+          <!-- Circular Chart Display -->
+          <div class="chart-container">
+            <div class="score-circle-chart" id="score-circle-chart">
+              <div class="inner-circle">
+                <span id="chart-percentage">0%</span>
+                <span id="chart-subtext" data-key="chart-subtext">Correct</span>
+              </div>
+            </div>
+            
+            <div class="chart-details">
+              <div class="detail-row">
+                <span class="detail-dot correct"></span>
+                <span data-key="stat-correct-lbl">Correct Answers</span>
+                <strong id="detail-correct-count">0</strong>
+              </div>
+              <div class="detail-row">
+                <span class="detail-dot incorrect"></span>
+                <span data-key="stat-incorrect-lbl">Incorrect Answers</span>
+                <strong id="detail-incorrect-count">0</strong>
+              </div>
+              <div class="detail-row">
+                <span class="detail-dot skipped"></span>
+                <span data-key="stat-skipped-lbl">Unanswered / Skipped</span>
+                <strong id="detail-skipped-count">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Action Buttons -->
+          <div class="modal-footer-actions">
+            <button class="primary-btn" onclick="retryQuiz()">
+              <i class="bx bx-refresh"></i>
+              <span data-key="btn-retry">Try Again</span>
+            </button>
+            <button class="secondary-btn" id="view-review-btn" onclick="scrollToReview()">
+              <i class="bx bx-list-check"></i>
+              <span data-key="btn-review">Review Answers</span>
+            </button>
+          </div>
+
+          <!-- Full Review Accordion Section -->
+          <div id="review-section" class="review-section-deck hidden">
+            <hr class="section-divider">
+            <h3 data-key="review-heading">Detailed Question Review</h3>
+            <div class="review-list" id="review-questions-list">
+              <!-- Dynamically populated review items -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm Modal Overlay (Reusable) -->
+    <div id="confirm-modal" class="modal-overlay hidden">
+      <div class="confirm-card glass-panel">
+        <h3 id="confirm-title">Are you sure?</h3>
+        <p id="confirm-message">This action cannot be undone.</p>
+        <div class="confirm-actions">
+          <button id="confirm-yes-btn" class="primary-btn btn-danger">Yes, Proceed</button>
+          <button id="confirm-no-btn" class="secondary-btn" onclick="closeConfirmModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alert / Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
